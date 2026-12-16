@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B2R 002 – The King's Access Portal</title>
+<meta name="claude:search" content="Private invite-only registration portal for the B2R Conference 002 in Yola, 12 March 2027. An animated, dark and mysterious site where invited guests enter a code, accept a confidentiality agreement, build a personalised badge with their photo, and pay through Paystack. Neon blue and gold look, like an exclusive event access pass.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@100;400;700&family=Yellowtail&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05050f;--blue:#3636d1;--navy:#1c1a6e;--gold:#fbb648;--pink:#ff7096;--red:#ff2b2b;--ink:#fff;--mut:#b9b9ea;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'Antonio','Impact',sans-serif;overflow-x:hidden}
+body{background:linear-gradient(115deg,#03030a 0%,#12104a 45%,var(--blue) 120%);background-attachment:fixed}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.dark{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle 260px at var(--mx,50%) var(--my,40%),transparent 0,rgba(3,3,10,.55) 100%)}
+.scan{position:fixed;inset:0;z-index:2;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);animation:flick 5s infinite}
+@keyframes flick{0%,92%,100%{opacity:.7}93%{opacity:.2}95%{opacity:.9}97%{opacity:.3}}
+main{position:relative;z-index:3;max-width:760px;margin:0 auto;padding:28px 20px 60px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.stage{display:none;animation:rise .9s ease both}.stage.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(30px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.logo{font-weight:700;line-height:.82;letter-spacing:-.02em;font-size:clamp(110px,30vw,230px);color:transparent;-webkit-text-stroke:3px #fff;text-align:center;margin:0;
+text-shadow:0 0 14px #fff,0 0 40px #8a8aff,0 0 90px #5a5aff;animation:neon 4s infinite,drift 7s ease-in-out infinite}
+@keyframes neon{0%,18%,22%,60%,64%,100%{opacity:1}20%{opacity:.35}62%{opacity:.5}63%{opacity:.9}}
+@keyframes drift{50%{transform:translateY(-8px) skewX(-1deg)}}
+.glitch{position:relative;color:var(--gold);font-weight:700;font-size:clamp(34px,9vw,70px);text-align:center;margin:6px 0 0;letter-spacing:.02em;animation:gl 3.5s infinite}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;text-align:center;clip-path:inset(0 0 0 0)}
+.glitch::before{color:#00e5ff;transform:translateX(-3px);animation:g1 2.6s infinite}
+.glitch::after{color:var(--pink);transform:translateX(3px);animation:g2 3.1s infinite}
+@keyframes g1{0%,90%{clip-path:inset(0 0 100% 0)}92%{clip-path:inset(20% 0 55% 0)}95%{clip-path:inset(65% 0 10% 0)}100%{clip-path:inset(0 0 100% 0)}}
+@keyframes g2{0%,86%{clip-path:inset(0 0 100% 0)}88%{clip-path:inset(40% 0 30% 0)}91%{clip-path:inset(5% 0 80% 0)}100%{clip-path:inset(0 0 100% 0)}}
+@keyframes gl{0%,93%,100%{transform:none}94%{transform:translate(3px,-2px) skewX(6deg)}96%{transform:translate(-4px,1px)}}
+.live{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}
+.live b{font-size:clamp(60px,18vw,120px);font-weight:400;line-height:.9}
+.live small{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.2em;font-size:15px}
+.yola{font-family:'Yellowtail',cursive;font-size:clamp(34px,9vw,60px);text-align:center;margin:0;color:#fff}
+.date{text-align:center;font-weight:100;font-size:clamp(22px,6vw,34px);letter-spacing:.1em;margin:14px 0}
+.stamp{display:inline-block;border:3px solid var(--red);border-radius:50%;padding:10px 22px;color:#fff;transform:rotate(-6deg);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 24px var(--red);transform:rotate(-4deg) scale(1.04)}}
+.whisper{min-height:28px;text-align:center;font-family:'Space Mono',monospace;font-size:13px;color:var(--mut);letter-spacing:.08em;margin:18px 0}
+.center{text-align:center}
+.btn{font-family:inherit;font-weight:700;font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:transparent;border:2px solid #fff;padding:14px 32px;cursor:pointer;box-shadow:0 0 18px rgba(138,138,255,.7),inset 0 0 18px rgba(138,138,255,.3);transition:.25s;text-decoration:none;display:inline-block}
+.btn:hover{background:#fff;color:#0a0a30;box-shadow:0 0 40px #fff}
+.btn:disabled{opacity:.3;cursor:not-allowed;box-shadow:none}
+.btn.gold{border-color:var(--gold);color:var(--gold)}.btn.gold:hover{background:var(--gold);color:#120d00}
+h2{font-size:clamp(30px,7vw,48px);margin:0 0 6px;letter-spacing:.06em;color:var(--gold)}
+p,li{font-family:'Space Mono',monospace;font-size:14px;line-height:1.7;color:#dcdcff}
+.panel{border:1px solid rgba(255,255,255,.25);background:rgba(8,8,40,.6);backdrop-filter:blur(6px);padding:22px;margin:16px 0}
+input[type=text],input[type=email]{width:100%;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.35);color:#fff;font:16px 'Space Mono',monospace;padding:13px;margin:6px 0 14px;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 14px rgba(251,182,72,.5)}
+#code{text-align:center;letter-spacing:.35em;font-size:24px;text-transform:uppercase}
+label{font-size:15px;letter-spacing:.12em;color:var(--mut)}
+.err{color:var(--red);font-family:'Space Mono',monospace;min-height:22px;text-align:center;font-size:13px}
+.shake{animation:sh .5s}
+@keyframes sh{20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+.steps{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.steps i{width:34px;height:3px;background:rgba(255,255,255,.2)}.steps i.d{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.chk{display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:14px 0}.chk input{margin-top:6px;accent-color:var(--gold);width:20px;height:20px}
+.badgewrap{display:flex;justify-content:center;margin:12px 0}
+canvas#badge{width:min(100%,300px);height:auto;border:1px solid rgba(255,255,255,.3);box-shadow:0 0 40px rgba(90,90,255,.6);animation:drift 6s ease-in-out infinite}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+ol{padding-left:20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas><div class="dark"></div><div class="scan"></div>
+<main>
+
+<section class="stage on" id="s0">
+  <h1 class="logo" aria-label="B2R">B2R</h1>
+  <div class="glitch" data-t="CONFERENCE 002">CONFERENCE 002</div>
+  <div class="live"><small>HAPPENING</small><b>LIVE</b></div>
+  <p class="yola">in Yola</p>
+  <div class="date">12TH MARCH 2027</div>
+  <div class="center"><span class="stamp">STRICTLY ON INVITE</span></div>
+  <p class="center" style="max-width:520px;margin:22px auto 0">A private gathering of Gospel Creatives, CEOs and impact-driven leaders. Partnerships are formed. Ideas are pitched. What happens in the room stays in the room.</p>
+  <div class="whisper" id="whisper"></div>
+  <div class="center"><button class="btn" id="enter">Enter the King's Room</button></div>
+</section>
+
+<section class="stage" id="s1">
+  <div class="steps" data-n="1"></div>
+  <h2>THE DOOR IS LOCKED</h2>
+  <p>This is not a public event. Every King holds a single code. Enter yours.</p>
+  <div class="panel"><input type="text" id="code" maxlength="16" placeholder="KING000" autocomplete="off"><div class="err" id="cerr"></div></div>
+  <div class="center"><button class="btn" id="verify">Verify invitation</button></div>
+</section>
+
+<section class="stage" id="s2">
+  <div class="steps" data-n="2"></div>
+  <h2>THE CONFIDENTIALITY OATH</h2>
+  <p id="welcome">What is said at the King's Table stays at the King's Table.</p>
+  <div class="panel"><ol>
+    <li>I will respect the privacy of private discussions.</li>
+    <li>I will not share confidential presentations or information without permission.</li>
+    <li>I will respect the privacy of the other Kings in the room.</li>
+    <li>I understand that only designated sessions are live-streamed.</li>
+  </ol></div>
+  <label class="chk"><input type="checkbox" id="agree"><span>I have read and I agree to these conditions.</span></label>
+  <div class="center"><button class="btn" id="oath" disabled>I agree &amp; continue</button></div>
+</section>
+
+<section class="stage" id="s3">
+  <div class="steps" data-n="3"></div>
+  <h2>THE KING'S BRIEFING</h2>
+  <p class="whisper" style="text-align:left;margin:0" id="rec"></p>
+  <div class="panel">
+    <h2 style="font-size:30px">WHAT'S HAPPENING</h2>
+    <p>B2R Conference 002 is a private gathering of selected Gospel Creatives, CEOs and impact-driven leaders, held in Yola on 12th March 2027. Around the King's Table, you will connect with fellow Kings, explore partnerships and pitch your ideas, over breakfast and refreshments. Select sessions are live-streamed through the King's Showcase. Everything else stays in the room.</p>
+  </div>
+  <div class="panel">
+    <p><b style="color:var(--gold)">WHAT:</b> B2R Conference 002 · The King's Table · Born to Reproduce</p>
+    <p><b style="color:var(--gold)">WHEN:</b> 12th March 2027</p>
+    <p><b style="color:var(--gold)">WHERE:</b> Yola (the hall venue will be sent to your email address)</p>
+    <p><b style="color:var(--gold)">WHO:</b> Selected Gospel Creatives, CEOs and impact-driven leaders. Strictly on invite.</p>
+    <p><b style="color:var(--gold)">THE KING'S SHOWCASE:</b> Live-streamed. Everything else is private.</p>
+  </div>
+  <div class="panel">
+    <h2 style="font-size:30px">WHAT TO EXPECT</h2>
+    <ul style="padding-left:20px">
+      <li><b style="color:var(--gold)">Networking for partnership.</b> Meet the other Kings and build alliances that last beyond the room.</li>
+      <li><b style="color:var(--gold)">Pitching of ideas.</b> Bring your vision and put it in front of fellow Kings.</li>
+      <li><b style="color:var(--gold)">Breakfast and refreshments.</b> Served for you throughout the gathering.</li>
+      <li><b style="color:var(--gold)">Your King's identity.</b> A personalised digital tag and a physical badge, made for you.</li>
+    </ul>
+  </div>
+  <div class="center"><button class="btn" id="tobadge">Claim my identity</button></div>
+</section>
+
+<section class="stage" id="s4">
+  <div class="steps" data-n="4"></div>
+  <h2>YOUR KING'S IDENTITY</h2>
+  <p>This becomes your access credential. Watch it take shape.</p>
+  <div class="badgewrap"><canvas id="badge" width="600" height="1130"></canvas></div>
+  <div class="panel">
+    <label>FULL NAME</label><input type="text" id="name" autocomplete="name">
+    <label>ORGANISATION</label><input type="text" id="org" autocomplete="organization">
+    <label>PROFESSIONAL TITLE</label><input type="text" id="title" autocomplete="organization-title">
+    <label>EMAIL (YOUR TAG WILL BE SENT HERE)</label><input type="email" id="email" autocomplete="email">
+    <label>YOUR PHOTOGRAPH</label><input type="file" id="photo" accept="image/*" style="width:100%;margin:6px 0 4px;color:#fff;font-family:'Space Mono',monospace">
+    <div class="err" id="ierr"></div>
+  </div>
+  <div class="center"><button class="btn" id="topay">Continue to payment</button></div>
+</section>
+
+<section class="stage" id="s5">
+  <div class="steps" data-n="5"></div>
+  <h2>SEAL YOUR PLACE</h2>
+  <p>Your payment secures your seat at the King's Table: partnership networking, the pitching of ideas, breakfast and refreshments, your digital tag and your physical badge. Pay securely through Paystack, using the same email address you registered with. We confirm every payment personally. Once confirmed, your digital tag is sent to your email, and your physical badge awaits you at the conference.</p>
+  <p class="center" style="font-size:34px;color:var(--gold);margin:18px 0 0;letter-spacing:.08em">REGISTRATION FEE · ₦3,999</p>
+  <div class="center" style="margin:22px 0"><a class="btn gold" id="pay" href="https://paystack.shop/pay/jbsq6ekvbc" target="_blank" rel="noopener">Pay on Paystack</a></div>
+  <div class="center"><button class="btn" id="paid">I have paid</button></div>
+  <div class="panel" id="done" style="display:none">
+    <h2 style="font-size:30px">YOU ARE ON THE LIST</h2>
+    <p id="sum"></p>
+    <p>We will match your payment on Paystack and send your digital tag to your email as soon as it is confirmed. Your physical badge will be waiting for you at the conference.</p>
+    <p>Payment pending confirmation. Keep an eye on your inbox. You are being watched over. 👑</p>
+  </div>
+</section>
+
+</main>
+<script>
+(function(){
+var SB_URL='https://vinhfwbyprkrukbzeyko.supabase.co',SB_KEY='sb_publishable_EQCWg_Pvw-p34X0E38VnCQ__YqSiw8r';
+function AH(){var h={apikey:SB_KEY};if(SB_KEY.indexOf('eyJ')==0)h.Authorization='Bearer '+SB_KEY;return h}
+function rpc(fn,body){return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},AH()),body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error('x');return r.text()}).then(function(t){return t?JSON.parse(t):null})}
+var $=function(i){return document.getElementById(i)};
+var S={id:'B2R002-'+Math.floor(1000+Math.random()*9000),img:null,agreed:null};
+var cur=0;
+function go(n){document.querySelectorAll('.stage').forEach(function(e){e.classList.remove('on')});$('s'+n).classList.add('on');cur=n;window.scrollTo(0,0);if(n==4)draw()}
+document.querySelectorAll('.steps').forEach(function(e){var n=+e.dataset.n;for(var i=1;i<=5;i++){var d=document.createElement('i');if(i<=n)d.className='d';e.appendChild(d)}});
+
+// whispers
+var W=['You were chosen.','Not everyone gets in.','The table is set.','We know you are here.','Only the called may enter.','Born to reproduce.'],wi=0;
+function whisper(){var el=$('whisper'),t=W[wi++%W.length],k=0;el.textContent='';(function type(){if(cur!==0)return;el.textContent=t.slice(0,++k);if(k<t.length)setTimeout(type,60);else setTimeout(whisper,2200)})()}
+whisper();
+
+$('enter').onclick=function(){go(1);$('code').focus()};
+function verify(){
+  var v=$('code').value.toUpperCase().replace(/[^A-Z0-9]/g,''),b=$('verify');
+  b.disabled=true;
+  rpc('check_code',{c:v}).then(function(ok){b.disabled=false;
+    if(ok){$('cerr').textContent='';S.code=v;go(2)}else deny()
+  }).catch(function(){b.disabled=false;$('cerr').textContent='The door cannot be reached. Try again shortly.'})
+}
+function deny(){$('cerr').textContent='ACCESS DENIED. THE DOOR REMAINS CLOSED.';var p=$('s1');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');document.body.style.filter='hue-rotate(150deg) saturate(2)';setTimeout(function(){document.body.style.filter=''},350)}
+$('verify').onclick=verify;$('code').onkeydown=function(e){if(e.key==='Enter')verify()};
+$('agree').onchange=function(){$('oath').disabled=!this.checked};
+$('oath').onclick=function(){S.agreed=new Date();$('rec').textContent='AGREEMENT RECORDED · '+S.agreed.toLocaleString();go(3)};
+$('tobadge').onclick=function(){go(4)};
+
+['name','org','title'].forEach(function(i){$(i).oninput=draw});
+$('photo').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){S.img=im;draw()};im.src=r.result};r.readAsDataURL(f)};
+$('topay').onclick=function(){
+  var b=this,em=$('email').value.trim();
+  if(!$('name').value.trim()||!/^\S+@\S+\.\S+$/.test(em)||!S.img){$('ierr').textContent='Name, a valid email and a photograph are required.';return}
+  b.disabled=true;$('ierr').textContent='Sealing your identity...';
+  var cv=document.createElement('canvas'),k=Math.min(1,700/Math.max(S.img.width,S.img.height));cv.width=S.img.width*k;cv.height=S.img.height*k;cv.getContext('2d').drawImage(S.img,0,0,cv.width,cv.height);
+  cv.toBlob(function(blob){
+    var path=S.code+'-'+Date.now()+'.jpg';
+    fetch(SB_URL+'/storage/v1/object/photos/'+path,{method:'POST',headers:Object.assign({'Content-Type':'image/jpeg'},AH()),body:blob})
+    .then(function(r){if(!r.ok)throw 1;return rpc('register',{c:S.code,n:$('name').value.trim(),t:$('title').value.trim(),o:$('org').value.trim(),e:em,p:path,a:S.agreed.toISOString(),b:S.id})})
+    .then(function(){$('ierr').textContent='';b.disabled=false;go(5)})
+    .catch(function(){b.disabled=false;$('ierr').textContent='Something went wrong. Please try again.'})
+  },'image/jpeg',.85)};
+$('paid').onclick=function(){var b=this;b.disabled=true;rpc('claim_paid',{c:S.code}).catch(function(){}).then(function(){$('sum').textContent=$('name').value.trim()+' \u00b7 '+S.id;$('done').style.display='block';b.style.display='none'})};
+
+function draw(){
+  var c=$('badge'),x=c.getContext('2d'),w=c.width,h=c.height;
+  var g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#03030a');g.addColorStop(.5,'#1c1a6e');g.addColorStop(1,'#3636d1');
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='#ff7096';x.beginPath();x.arc(w*.78,h*.2,150,0,7);x.fill();
+  x.save();x.beginPath();x.arc(w*.78,h*.2,150,0,7);x.clip();x.strokeStyle='#000';x.lineWidth=8;for(var i=-300;i<500;i+=26){x.beginPath();x.moveTo(w*.78-150+i,h*.2+150);x.lineTo(w*.78-150+i+150,h*.2-150);x.stroke()}x.restore();
+  x.textAlign='center';x.shadowColor='#8a8aff';x.shadowBlur=30;x.strokeStyle='#fff';x.lineWidth=5;x.font='700 230px Antonio,Impact,sans-serif';x.strokeText('B2R',w/2,250);x.lineWidth=2;x.strokeText('B2R',w/2+10,260);
+  x.shadowBlur=0;x.fillStyle='#fbb648';x.font='700 54px Antonio,Impact,sans-serif';x.fillText('CONFERENCE 002',w/2,330);
+  // photo
+  var cx=w/2,cy=520,r=130;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
+  if(S.img){var s=Math.max(2*r/S.img.width,2*r/S.img.height),iw=S.img.width*s,ih=S.img.height*s;x.filter='grayscale(1) contrast(1.1)';x.drawImage(S.img,cx-iw/2,cy-ih/2,iw,ih);x.filter='none'}
+  else{x.fillStyle='rgba(255,255,255,.08)';x.fillRect(cx-r,cy-r,2*r,2*r);x.fillStyle='#b9b9ea';x.font='24px Antonio,sans-serif';x.fillText('YOUR FACE HERE',cx,cy+8)}
+  x.restore();x.strokeStyle='#fbb648';x.lineWidth=4;x.beginPath();x.arc(cx,cy,r+8,0,7);x.stroke();
+  x.fillStyle='#fff';var n=($('name').value||'YOUR NAME').toUpperCase();x.font='700 56px Antonio,Impact,sans-serif';fit(x,n,w-80,56,'700','');x.fillText(n,cx,730);
+  x.fillStyle='#fbb648';var t=($('title').value||'PROFESSIONAL TITLE').toUpperCase();fit(x,t,w-80,32,'400','');x.fillText(t,cx,775);
+  x.fillStyle='#dcdcff';var o=($('org').value||'ORGANISATION').toUpperCase();fit(x,o,w-80,28,'100','');x.fillText(o,cx,812);
+  x.fillStyle='#fff';x.font="22px 'Space Mono',monospace";x.fillText(S.id,cx,852);
+  x.fillStyle='#fff';x.font='400 24px Antonio,sans-serif';x.fillText("THE KING'S TABLE · YOLA · 12 MARCH 2027",cx,890);
+  x.strokeStyle='#ff2b2b';x.lineWidth=3;x.beginPath();x.ellipse(415,1005,150,36,-.1,0,7);x.stroke();x.fillStyle='#fff';x.font='400 24px Antonio,sans-serif';x.fillText('STRICTLY ON INVITE',415,1013);
+  x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=2;x.setLineDash([8,6]);x.strokeRect(40,925,170,170);x.setLineDash([]);
+  x.fillStyle='#b9b9ea';x.font='400 18px Antonio,sans-serif';x.fillText('YOUR QR',125,1000);x.fillText('ACTIVATES AFTER',125,1024);x.fillText('PAYMENT',125,1048);
+  x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.strokeRect(10,10,w-20,h-20);
+}
+function fit(x,t,max,size,wt,f){var s=size;do{x.font=wt+' '+s+'px Antonio,Impact,sans-serif';s-=2}while(x.measureText(t).width>max&&s>12)}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+
+// spotlight
+document.addEventListener('pointermove',function(e){var d=document.querySelector('.dark');d.style.setProperty('--mx',e.clientX+'px');d.style.setProperty('--my',e.clientY+'px')});
+
+// drifting embers / fog canvas
+var c=$('fx'),x=c.getContext('2d'),P=[],W0,H0;
+function rs(){W0=c.width=innerWidth;H0=c.height=innerHeight}rs();addEventListener('resize',rs);
+for(var i=0;i<70;i++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*2.4+.4,v:Math.random()*.0007+.0002,p:Math.random()*6,col:Math.random()>.8?'251,182,72':(Math.random()>.7?'255,112,150':'170,170,255')});
+(function loop(t){x.clearRect(0,0,W0,H0);
+  P.forEach(function(q){q.y-=q.v;if(q.y<0){q.y=1;q.x=Math.random()}var px=q.x*W0+Math.sin(t/1500+q.p)*24,a=.3+.5*Math.sin(t/700+q.p);x.fillStyle='rgba('+q.col+','+Math.max(.05,a)+')';x.beginPath();x.arc(px,q.y*H0,q.r,0,7);x.fill()});
+  for(var k=0;k<3;k++){var fx=(Math.sin(t/6000+k*2)*.5+.5)*W0,g=x.createRadialGradient(fx,H0*(.3+.25*k),0,fx,H0*(.3+.25*k),300);g.addColorStop(0,'rgba(120,120,255,.07)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W0,H0)}
+  requestAnimationFrame(loop)})(0);
+})();
+</script>
+</body>
+</html>

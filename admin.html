@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B2R 002 Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@100;400;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:linear-gradient(115deg,#03030a,#12104a 60%,#3636d1);background-attachment:fixed;color:#fff;font:14px 'Space Mono',monospace;min-height:100vh}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+h1{font:700 44px Antonio,Impact,sans-serif;letter-spacing:.06em;color:#fbb648;margin:0}
+input{background:rgba(0,0,0,.4);border:1px solid #888;color:#fff;font:16px 'Space Mono',monospace;padding:12px;margin:6px 0;width:100%;box-sizing:border-box}
+button{font:700 15px Antonio,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:transparent;border:1px solid #fff;padding:9px 14px;cursor:pointer;margin:3px}
+button:hover{background:#fff;color:#0a0a30}
+.card{display:flex;gap:14px;flex-wrap:wrap;align-items:center;border:1px solid rgba(255,255,255,.25);background:rgba(8,8,40,.65);padding:14px;margin:12px 0}
+.card img{width:72px;height:72px;object-fit:cover;border-radius:50%;border:2px solid #fbb648;background:#222}
+.info{flex:1;min-width:200px;line-height:1.6}
+.chip{display:inline-block;padding:2px 10px;border:1px solid;font-size:12px;margin-top:4px}
+.chip.pending{color:#b9b9ea}.chip.claimed{color:#fbb648}.chip.paid,.chip.tagged{color:#7dff9b}.chip.sent{color:#00e5ff}
+#note{color:#fbb648;min-height:20px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+</head>
+<body>
+<main>
+<h1>B2R 002 · ADMIN</h1>
+<div id="login">
+  <p>Organisers only.</p>
+  <input id="em" type="email" placeholder="Email" autocomplete="username">
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="go">Enter</button> <span id="le" style="color:#ff6b6b"></span>
+</div>
+<div id="app" style="display:none">
+  <p id="stats"></p>
+  <button id="sc">Check-in scanner</button><button id="csv">Export badge list (CSV)</button><button id="rf">Refresh</button><button id="out">Log out</button>
+  <div id="note"></div>
+  <div id="scan" style="display:none;border:1px solid #fbb648;padding:12px;margin:12px 0">
+    <video id="vid" playsinline muted style="width:100%;max-width:420px"></video><canvas id="cv" style="display:none"></canvas>
+    <input id="man" placeholder="Or type the badge ID, e.g. B2R002-1234" style="text-transform:uppercase">
+    <button id="mb">Check in</button><button id="sx">Close scanner</button>
+    <div id="res" style="font:700 22px Antonio,sans-serif;letter-spacing:.06em;margin-top:8px"></div>
+  </div>
+  <div id="list"></div>
+</div>
+</main>
+<script>
+var SB_URL='https://vinhfwbyprkrukbzeyko.supabase.co',SB_KEY='sb_publishable_EQCWg_Pvw-p34X0E38VnCQ__YqSiw8r';
+// Optional automatic emailing via EmailJS. Leave service empty to use your own mail app instead.
+var EJ={pub:'',service:'',template:''};
+var sb=supabase.createClient(SB_URL,SB_KEY),rows=[];
+var $=function(i){return document.getElementById(i)};
+function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function note(m){$('note').textContent=m}
+function btn(t,f){var b=el('button',t);b.onclick=f;return b}
+$('go').onclick=function(){sb.auth.signInWithPassword({email:$('em').value,password:$('pw').value}).then(function(r){if(r.error)$('le').textContent='Access denied.';else start()})};
+function start(){$('login').style.display='none';$('app').style.display='block';load()}
+sb.auth.getSession().then(function(r){if(r.data.session)start()});
+$('out').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
+$('rf').onclick=load;
+function load(){return sb.from('registrations').select('*').order('created_at').then(function(r){rows=r.data||[];render()})}
+function upd(r,p){return sb.from('registrations').update(p).eq('id',r.id).then(load)}
+function render(){
+  var n={};rows.forEach(function(r){n[r.status]=(n[r.status]||0)+1});
+  $('stats').textContent=rows.length+' registered · '+(n.claimed||0)+' say they have paid · '+((n.paid||0)+(n.tagged||0)+(n.sent||0))+' confirmed · '+(n.sent||0)+' tags sent · '+rows.filter(function(r){return r.checked_in_at}).length+' checked in';
+  var L=$('list');L.textContent='';
+  rows.forEach(function(r){
+    var c=el('div',null,'card'),im=el('img');im.alt='';c.appendChild(im);
+    if(r.photo_path)sb.storage.from('photos').createSignedUrl(r.photo_path,3600).then(function(s){if(s.data)im.src=s.data.signedUrl});
+    var d=el('div',null,'info');
+    d.appendChild(el('b',r.name));d.appendChild(el('div',(r.title||'')+' · '+(r.org||'')));d.appendChild(el('div',r.email));d.appendChild(el('div',r.code+' · '+r.badge_id));
+    d.appendChild(el('span',r.status.toUpperCase()+(r.checked_in_at?' · CHECKED IN':''),'chip '+r.status));c.appendChild(d);
+    var a=el('div',null,'acts'),ok=['paid','tagged','sent'].indexOf(r.status)>-1;
+    if(!ok)a.appendChild(btn('Mark paid',function(){upd(r,{status:'paid'})}));
+    else{
+      a.appendChild(btn('Download tag',function(){mk(r).then(function(b){save(b,r.badge_id+'.png')})}));
+      a.appendChild(btn(r.status==='sent'?'Resend tag':'Email tag',function(){sendTag(r)}));
+      a.appendChild(btn('Undo paid',function(){upd(r,{status:'claimed'})}));
+    }
+    c.appendChild(a);L.appendChild(c)})}
+var stream,timer,last='';
+$('sc').onclick=function(){$('scan').style.display='block';$('res').textContent='';
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){stream=s;$('vid').srcObject=s;$('vid').play();timer=setInterval(tick,300)}).catch(function(){$('res').textContent='Camera unavailable. Type the badge ID instead.'})};
+$('sx').onclick=function(){clearInterval(timer);if(stream)stream.getTracks().forEach(function(t){t.stop()});$('scan').style.display='none'};
+function tick(){var v=$('vid');if(v.readyState<2||!v.videoWidth)return;var c=$('cv');c.width=v.videoWidth;c.height=v.videoHeight;var x=c.getContext('2d');x.drawImage(v,0,0);var d=x.getImageData(0,0,c.width,c.height),q=jsQR(d.data,d.width,d.height);
+  if(q&&q.data&&q.data!==last){last=q.data;setTimeout(function(){last=''},4000);checkin('qr_token',q.data)}}
+$('mb').onclick=function(){var v=$('man').value.trim().toUpperCase();if(v)checkin('badge_id',v)};
+function checkin(col,val){sb.from('registrations').select('*').eq(col,val).maybeSingle().then(function(r){
+  var m=$('res');
+  if(!r.data){m.style.color='#ff6b6b';m.textContent='NOT FOUND. DENY ENTRY.';return}
+  var g=r.data;
+  if(['paid','tagged','sent'].indexOf(g.status)<0){m.style.color='#ff6b6b';m.textContent=g.name+': PAYMENT NOT CONFIRMED.';return}
+  if(g.checked_in_at){m.style.color='#fbb648';m.textContent=g.name+': ALREADY CHECKED IN AT '+new Date(g.checked_in_at).toLocaleTimeString();return}
+  m.style.color='#7dff9b';m.textContent='WELCOME, '+g.name+'. CHECKED IN.';
+  upd(g,{checked_in_at:new Date().toISOString()})})}
+function save(b,name){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
+$('csv').onclick=function(){
+  var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
+  var t='badge_id,name,title,organisation,email,status\n'+rows.filter(function(r){return r.status!=='pending'}).map(function(r){return [r.badge_id,r.name,r.title,r.org,r.email,r.status].map(q).join(',')}).join('\n');
+  save(new Blob([t],{type:'text/csv'}),'b2r002-badges.csv')};
+function sendTag(r){
+  note('Creating tag...');
+  mk(r).then(function(b){
+    var p=r.badge_id+'-'+Math.random().toString(36).slice(2,8)+'.png';
+    return sb.storage.from('tags').upload(p,b,{contentType:'image/png',upsert:true}).then(function(u){
+      if(u.error)throw u.error;
+      var url=sb.storage.from('tags').getPublicUrl(p).data.publicUrl;
+      if(EJ.service){return emailjs.send(EJ.service,EJ.template,{to_email:r.email,to_name:r.name,tag_url:url},{publicKey:EJ.pub}).then(function(){note('Emailed to '+r.email);return upd(r,{tag_url:url,status:'sent'})})}
+      window.open('mailto:'+r.email+'?subject='+encodeURIComponent("Your B2R 002 King's Tag")+'&body='+encodeURIComponent('Dear '+r.name+',\n\nYour B2R 002 identity tag is ready. Download it here:\n'+url+'\n\nShare it. Wear it. See you in Yola on 12th March 2027.\n\nThe King\'s Table'));
+      note('Tag ready. Your mail app has opened with the message.');
+      return upd(r,{tag_url:url,status:'tagged'})});
+  }).catch(function(){note('Could not create or send the tag.')})}
+function mk(r){
+  return Promise.all([document.fonts.load('700 100px Antonio'),sb.storage.from('photos').createSignedUrl(r.photo_path,300)]).then(function(v){
+    return new Promise(function(res){var im=new Image();im.crossOrigin='anonymous';
+      im.onload=function(){var c=document.createElement('canvas');c.width=600;c.height=1130;draw(c.getContext('2d'),r,im);c.toBlob(res,'image/png')};
+      im.src=v[1].data.signedUrl})})}
+function fit(x,t,max,size,wt){var s=size;do{x.font=wt+' '+s+'px Antonio,Impact,sans-serif';s-=2}while(x.measureText(t).width>max&&s>12)}
+function draw(x,r,img){
+  var w=600,h=1130,g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#03030a');g.addColorStop(.5,'#1c1a6e');g.addColorStop(1,'#3636d1');
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='#ff7096';x.beginPath();x.arc(w*.78,h*.2,150,0,7);x.fill();
+  x.save();x.beginPath();x.arc(w*.78,h*.2,150,0,7);x.clip();x.strokeStyle='#000';x.lineWidth=8;for(var i=-300;i<500;i+=26){x.beginPath();x.moveTo(w*.78-150+i,h*.2+150);x.lineTo(w*.78-150+i+150,h*.2-150);x.stroke()}x.restore();
+  x.textAlign='center';x.shadowColor='#8a8aff';x.shadowBlur=30;x.strokeStyle='#fff';x.lineWidth=5;x.font='700 230px Antonio,Impact,sans-serif';x.strokeText('B2R',w/2,250);x.lineWidth=2;x.strokeText('B2R',w/2+10,260);
+  x.shadowBlur=0;x.fillStyle='#fbb648';x.font='700 54px Antonio,Impact,sans-serif';x.fillText('CONFERENCE 002',w/2,330);
+  var cx=w/2,cy=520,rr=130;x.save();x.beginPath();x.arc(cx,cy,rr,0,7);x.clip();
+  var s=Math.max(2*rr/img.width,2*rr/img.height),iw=img.width*s,ih=img.height*s;x.filter='grayscale(1) contrast(1.1)';x.drawImage(img,cx-iw/2,cy-ih/2,iw,ih);x.filter='none';x.restore();
+  x.strokeStyle='#fbb648';x.lineWidth=4;x.beginPath();x.arc(cx,cy,rr+8,0,7);x.stroke();
+  x.fillStyle='#fff';var n=(r.name||'').toUpperCase();fit(x,n,w-80,56,'700');x.fillText(n,cx,730);
+  x.fillStyle='#fbb648';var t=(r.title||'').toUpperCase();fit(x,t,w-80,32,'400');x.fillText(t,cx,775);
+  x.fillStyle='#dcdcff';var o=(r.org||'').toUpperCase();fit(x,o,w-80,28,'100');x.fillText(o,cx,812);
+  x.fillStyle='#fff';x.font="22px 'Space Mono',monospace";x.fillText(r.badge_id||'',cx,852);
+  x.font='400 24px Antonio,sans-serif';x.fillText("THE KING'S TABLE · YOLA · 12 MARCH 2027",cx,890);
+  x.strokeStyle='#ff2b2b';x.lineWidth=3;x.beginPath();x.ellipse(415,1005,150,36,-.1,0,7);x.stroke();x.fillStyle='#fff';x.font='400 24px Antonio,sans-serif';x.fillText('STRICTLY ON INVITE',415,1013);
+  x.fillStyle='#fff';x.fillRect(40,925,170,170);
+  if(window.qrcode&&r.qr_token){var q=qrcode(0,'M');q.addData(r.qr_token);q.make();var m=q.getModuleCount(),cs=150/m;x.fillStyle='#000';for(var a=0;a<m;a++)for(var b=0;b<m;b++)if(q.isDark(a,b))x.fillRect(50+b*cs,935+a*cs,cs+.5,cs+.5)}
+  x.fillStyle='#dcdcff';x.font='400 16px Antonio,sans-serif';x.fillText('SCAN AT CHECK-IN',125,1115);
+  x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.strokeRect(10,10,w-20,h-20);
+}
+</script>
+</body>
+</html>
